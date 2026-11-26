@@ -1,0 +1,564 @@
+% presentaciones/adicional-pearson/clase_pearson.tex
+% Clase extra — Análisis de correlación de Pearson
+% Gráficas: Figures/datos_figuras.tex (se genera con app/datos_figuras.py)
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\input{preambulo.tex}
+\input{Figures/datos_figuras.tex}
+\hypersetup{pdftitle={Clase extra - Correlacion de Pearson}, pdfauthor={Dr. Aboud Barsekh-Onji}}
+
+\definecolor{corrAzul}{HTML}{1F5FA0}
+\definecolor{corrRojo}{HTML}{B24A2C}
+
+% \nube[opciones]{coordenadas}
+\newcommand{\nube}[2][]{%
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth, height=0.95\linewidth, xtick=\empty, ytick=\empty,
+  axis lines=left, enlargelimits=0.1, title style={font=\small\bfseries}, #1]
+\addplot[only marks, mark=*, mark size=1.6pt, IPNguinda] coordinates {#2};
+\end{axis}
+\end{tikzpicture}}
+
+\logo{\includegraphics[height=0.75cm]{ipn-escudo.png}}
+\title[Correlación de Pearson]{Análisis de correlación de Pearson}
+\subtitle{Clase extra — ¿Qué se mueve junto con qué en mis datos?}
+\author{Dr. Aboud Barsekh-Onji}
+\institute[IPN]{
+    Instituto Politécnico Nacional \\
+    \small ESCA Unidad Santo Tomás · Lic. en Mercadotecnia Digital \\
+    \footnotesize Laboratorio: Gestión de datos, comportamiento y perfiles del consumidor digital
+}
+\date{\today}
+
+\AtBeginSection[]{
+  \begin{frame}{Agenda}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \vspace{-4pt}
+  \begin{center}
+    {\tiny\color{IPNgris} ORCID: \href{https://orcid.org/0009-0004-5440-8092}{0009-0004-5440-8092}}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Al terminar la clase podrás\ldots}
+  \begin{enumerate}
+    \item \textbf{Leer} un diagrama de dispersión.
+    \vspace{5pt}
+    \item \textbf{Interpretar} el número $r$: su signo y su tamaño.
+    \vspace{5pt}
+    \item \textbf{Entender} de dónde sale, con un ejemplo de cinco datos.
+    \vspace{5pt}
+    \item \textbf{Detectar} las trampas más comunes antes de recomendar algo.
+    \vspace{5pt}
+    \item \textbf{Analizar} tu propio Excel con la aplicación de la clase.
+  \end{enumerate}
+\end{frame}
+
+%================================================
+\section{La idea}
+%================================================
+\begin{frame}{Una pregunta de todos los días en marketing}
+  \begin{center}
+    \Large Cuando invierto \textbf{más} en anuncios,\\[2pt] ¿mis ventas suelen ser \textbf{más altas}?
+  \end{center}
+  \vspace{8pt}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Otras preguntas iguales}
+      \small
+      \begin{itemize}
+        \item ¿Publicar más trae más seguidores?
+        \item Si mi página tarda más en cargar, ¿vendo menos?
+        \item ¿Quien abre más correos compra más?
+      \end{itemize}
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Lo que tienen en común}
+      \small Hay \textbf{dos números} medidos en los mismos casos (semanas, clientes, campañas) y queremos saber si \textbf{se mueven juntos}.
+    \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{¿Qué es la correlación?}
+  \begin{block}{En una frase}
+    Es una medida de qué tanto dos variables \textbf{tienden a moverse juntas}.
+  \end{block}
+  \vspace{6pt}
+  \begin{description}[Casi nula:]
+    \item[\textcolor{corrAzul}{Positiva:}] cuando una es más alta, la otra \textbf{tiende} a ser más alta.
+    \item[\textcolor{corrRojo}{Negativa:}] cuando una es más alta, la otra \textbf{tiende} a ser más baja.
+    \item[Casi nula:] saber una casi no ayuda a saber la otra (en línea recta).
+  \end{description}
+  \vspace{8pt}
+  \begin{alertblock}{Ojo con las palabras}
+    \small \enquote{Positiva} no significa \enquote{buena} y \enquote{negativa} no significa \enquote{mala}. Solo indican la \textbf{dirección}. Y \enquote{tiende} no quiere decir \enquote{siempre}.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{La herramienta visual: el diagrama de dispersión}
+  \begin{columns}[c]
+    \column{0.56\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[width=\linewidth, height=0.78\linewidth, xlabel={Anuncios (miles MXN)}, ylabel={Ventas (miles MXN)},
+        label style={font=\scriptsize}, tick label style={font=\scriptsize}, grid=major, grid style={gray!20}]
+        \addplot[only marks, mark=*, IPNguinda] coordinates {\tienda};
+      \end{axis}
+    \end{tikzpicture}
+    \column{0.40\textwidth}
+    \begin{block}{Cómo se lee}
+      \small
+      \begin{itemize}
+        \item \textbf{Cada punto} es una semana.
+        \item Su posición horizontal: cuánto se invirtió.
+        \item Su altura: cuánto se vendió.
+        \item La \enquote{nube} sube de izquierda a derecha.
+      \end{itemize}
+    \end{block}
+    \scriptsize Tienda en línea ficticia, 20 semanas (datos \textbf{simulados}; son los del Excel de ejemplo).
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Tres formas que puede tomar la nube}
+  \begin{columns}[T]
+    \column{0.32\textwidth}\centering \nube[title={\textcolor{corrAzul}{Positiva}}]{\nubePos}\\ \scriptsize La nube \textbf{sube}.
+    \column{0.32\textwidth}\centering \nube[title={\textcolor{corrRojo}{Negativa}}]{\nubeNeg}\\ \scriptsize La nube \textbf{baja}.
+    \column{0.32\textwidth}\centering \nube[title={Casi nula}]{\nubeNula}\\ \scriptsize No hay inclinación.
+  \end{columns}
+  \vspace{8pt}
+  \begin{center}\small Mirar la nube ya dice mucho. Ahora necesitamos \textbf{un número} para no depender del ojo.\end{center}
+\end{frame}
+
+%================================================
+\section{El número r}
+%================================================
+\begin{frame}{El coeficiente de correlación de Pearson: $r$}
+  \begin{center}
+  \begin{tikzpicture}
+    \shade[left color=corrRojo, right color=white] (0,0) rectangle (6,0.6);
+    \shade[left color=white, right color=corrAzul] (6,0) rectangle (12,0.6);
+    \draw (0,0) rectangle (12,0.6);
+    \foreach \x/\t in {0/{$-1$}, 3/{$-0.5$}, 6/{$0$}, 9/{$+0.5$}, 12/{$+1$}} {\draw (\x,0) -- (\x,-0.15) node[below] {\t};}
+    \node[above, align=center, font=\scriptsize] at (0.9,0.65) {Recta perfecta\\hacia abajo};
+    \node[above, align=center, font=\scriptsize] at (6,0.65) {Sin relación\\en línea recta};
+    \node[above, align=center, font=\scriptsize] at (11.1,0.65) {Recta perfecta\\hacia arriba};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{El signo $\to$ la dirección}
+      \small $+$ suben juntas.\quad $-$ una sube y la otra baja.
+    \end{block}
+    \column{0.48\textwidth}
+    \begin{block}{El tamaño (sin signo) $\to$ la fuerza}
+      \small Entre más cerca de 1, más pegados están los puntos a una recta.
+    \end{block}
+  \end{columns}
+  \vspace{4pt}
+  \begin{center}\small $r$ \textbf{siempre} está entre $-1$ y $+1$. No tiene unidades: da igual medir en pesos o en miles de pesos.\end{center}
+\end{frame}
+
+\begin{frame}{¿Qué tan fuerte es? Una guía para este curso}
+  \begin{center}
+  \begin{tabular}{lll}
+    \toprule
+    $r$ sin signo & Lectura & En palabras sencillas\\
+    \midrule
+    menor de 0.10 & casi nula & prácticamente no hay inclinación\\
+    0.10 a 0.29 & débil & se asoma una tendencia, con mucho desorden\\
+    0.30 a 0.69 & moderada & la tendencia se nota, con bastantes excepciones\\
+    0.70 a 1 & fuerte & los puntos siguen de cerca una recta\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{8pt}
+  \begin{alertblock}{No es una ley}
+    \small Es una convención para ponernos de acuerdo en clase (redondeando a dos decimales). Otros autores usan otros cortes; por ejemplo, Cohen (1988) toma 0.10, 0.30 y 0.50 como efecto pequeño, mediano y grande. Siempre reporta \textbf{el número}, no solo la palabra.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Entrena el ojo: ¿cómo se ve cada $r$?}
+  \begin{columns}[T]
+    \column{0.24\textwidth} \nube[title={$r=1.00$}]{\rUno}
+    \column{0.24\textwidth} \nube[title={$r=0.90$}]{\rAlta}
+    \column{0.24\textwidth} \nube[title={$r=0.50$}]{\rMedia}
+    \column{0.24\textwidth} \nube[title={$r=-0.70$}]{\rMenos}
+  \end{columns}
+  \vspace{10pt}
+  \begin{block}{Importante}
+    \small $r$ mide qué tan \textbf{pegados} están los puntos a una recta, \textbf{no qué tan inclinada} está. Y $r=0.50$ no significa \enquote{50\,\% de relación} ni que sea el doble de fuerte que 0.25.
+  \end{block}
+\end{frame}
+
+%================================================
+\section{Cómo se calcula}
+%================================================
+\begin{frame}{La idea detrás del cálculo: cuatro cuadrantes}
+  \begin{columns}[c]
+    \column{0.50\textwidth}
+    \begin{tikzpicture}
+      \begin{axis}[width=\linewidth, height=0.82\linewidth, xmin=0, xmax=6, ymin=0, ymax=12,
+        xlabel={$x$}, ylabel={$y$}, tick label style={font=\scriptsize}]
+        \draw[dashed, IPNgris] (axis cs:3,0) -- (axis cs:3,12);
+        \draw[dashed, IPNgris] (axis cs:0,6) -- (axis cs:6,6);
+        \node[corrAzul, font=\scriptsize\bfseries] at (axis cs:4.8,11) {suma $(+)$};
+        \node[corrAzul, font=\scriptsize\bfseries] at (axis cs:1.2,1) {suma $(+)$};
+        \node[corrRojo, font=\scriptsize\bfseries] at (axis cs:1.2,11) {resta $(-)$};
+        \node[corrRojo, font=\scriptsize\bfseries] at (axis cs:4.8,1) {resta $(-)$};
+        \addplot[only marks, mark=*, mark size=3pt, IPNguinda] coordinates {\mano};
+      \end{axis}
+    \end{tikzpicture}
+    \column{0.47\textwidth}
+    \footnotesize
+    \begin{enumerate}
+      \item Trazamos dos líneas: el \textbf{promedio de $x$} y el \textbf{promedio de $y$}.
+      \vspace{4pt}
+      \item Un punto \textbf{arriba de los dos} promedios, o \textbf{abajo de los dos}, vota por relación \textcolor{corrAzul}{positiva}.
+      \vspace{4pt}
+      \item Un punto arriba de uno y abajo del otro vota por relación \textcolor{corrRojo}{negativa}.
+      \vspace{4pt}
+      \item Un punto \textbf{lejos} de los promedios vota \textbf{más fuerte}.
+    \end{enumerate}
+    \vspace{4pt}
+    $r$ es el resultado de esa votación, ajustado para quedar entre $-1$ y $+1$.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{La fórmula (se entiende mejor en palabras)}
+  \[
+    r=\frac{\sum (x-\bar{x})(y-\bar{y})}{\sqrt{\sum (x-\bar{x})^2 \;\cdot\; \sum (y-\bar{y})^2}}
+  \]
+  \vspace{2pt}
+  \begin{center}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Símbolo & Se lee\\
+    \midrule
+    $\bar{x},\ \bar{y}$ & el promedio de cada variable\\
+    $x-\bar{x}$ & qué tan arriba o abajo del promedio está ese dato\\
+    $\sum$ & \enquote{suma todos}\\
+    Parte de arriba & la \textbf{votación}: ¿se desvían hacia el mismo lado?\\
+    Parte de abajo & el \textbf{ajuste} que deja el resultado entre $-1$ y $+1$\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{center}\small No hay que memorizarla: Excel la calcula. Hay que saber \textbf{qué hace}.\end{center}
+\end{frame}
+
+\begin{frame}{Ejemplo a mano: 5 semanas}
+  \small $x$ = anuncios publicados en la semana \qquad $y$ = pedidos recibidos \qquad (datos ficticios)
+  \vspace{4pt}
+  \begin{enumerate}\small
+    \item Promedios: $\bar{x}=15/5=3$ \quad y \quad $\bar{y}=30/5=6$
+    \item A cada dato le restamos su promedio, multiplicamos y elevamos al cuadrado:
+  \end{enumerate}
+  \begin{center}
+  \small
+  \begin{tabular}{cccccccc}
+    \toprule
+    Semana & $x$ & $y$ & $x-\bar{x}$ & $y-\bar{y}$ & Producto & $(x-\bar{x})^2$ & $(y-\bar{y})^2$\\
+    \midrule
+    1 & 1 & 3  & $-2$ & $-3$ & 6 & 4 & 9\\
+    2 & 2 & 5  & $-1$ & $-1$ & 1 & 1 & 1\\
+    3 & 3 & 4  & 0 & $-2$ & 0 & 0 & 4\\
+    4 & 4 & 8  & 1 & 2 & 2 & 1 & 4\\
+    5 & 5 & 10 & 2 & 4 & 8 & 4 & 16\\
+    \midrule
+    \textbf{Suma} & 15 & 30 & 0 & 0 & \textbf{17} & \textbf{10} & \textbf{34}\\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{center}\footnotesize Las columnas de diferencias \textbf{siempre} suman 0: sirve para revisar que vas bien.\end{center}
+\end{frame}
+
+\begin{frame}{Ejemplo a mano: el resultado}
+  \small
+  \begin{block}{Paso 3: sustituir las tres sumas}
+    \[ r=\frac{17}{\sqrt{10\times 34}}=\frac{17}{\sqrt{340}}=\frac{17}{18.44}=\mathbf{0.92} \]
+  \end{block}
+  \vspace{-4pt}\begin{exampleblock}{Cómo lo reportaría una persona de marketing}
+    \enquote{En estas cinco semanas hubo una relación lineal \textbf{positiva y fuerte} ($r=0.92$) entre los anuncios publicados y los pedidos: las semanas con más anuncios tendieron a tener más pedidos.}
+  \end{exampleblock}
+  \vspace{-4pt}\begin{alertblock}{Lo que \emph{no} podemos decir}
+    \small \enquote{Los anuncios causaron el 92\,\% de los pedidos.} Además, cinco datos son muy pocos para decidir un presupuesto.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{En Excel es una sola celda}
+  \begin{block}{Dos funciones que dan el mismo resultado}
+    \centering
+    \texttt{=PEARSON(B2:B21, G2:G21)} \qquad \texttt{=COEF.DE.CORREL(B2:B21, G2:G21)}
+  \end{block}
+  \vspace{4pt}
+  \small
+  \begin{itemize}
+    \item El primer rango es una variable y el segundo la otra. El orden no importa: $r$ de $x$ con $y$ es igual a $r$ de $y$ con $x$.
+    \item Los dos rangos deben tener el \textbf{mismo tamaño} y estar fila con fila.
+    \item Según la configuración de tu computadora, el separador puede ser coma o punto y coma. En Excel en inglés: \texttt{=CORREL(\,)}.
+    \item Con el Excel de ejemplo (anuncios en B, ventas en G) debe darte $r=0.75$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Un número extra muy útil: $r^2$}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \small
+    $r^2$ es $r$ multiplicado por sí mismo. Se lee como la \textbf{proporción de la variación} de una variable que va de la mano, \textbf{en línea recta}, con la otra.
+    \vspace{8pt}
+    \begin{exampleblock}{Tienda de ejemplo: anuncios y ventas}
+      $r=0.75 \;\Rightarrow\; r^2=0.57$\\[3pt]
+      Cerca del \textbf{57\,\%} de la variación de las ventas se asocia con la de los anuncios. El otro 43\,\% no lo explica esa recta.
+    \end{exampleblock}
+    \scriptsize ($r^2$ se calcula con el $r$ sin redondear.)
+    \column{0.40\textwidth}
+    \begin{center}\small
+    \begin{tabular}{cc}
+      \toprule $r$ & $r^2$\\ \midrule
+      0.90 & 0.81\\ 0.70 & 0.49\\ 0.50 & 0.25\\ 0.30 & 0.09\\ $-0.70$ & 0.49\\ \bottomrule
+    \end{tabular}
+    \end{center}
+    \footnotesize Mira: un $r=0.30$ apenas se asocia con el 9\,\%.
+  \end{columns}
+\end{frame}
+
+%================================================
+\section{Las trampas}
+%================================================
+\begin{frame}{Trampa 1: correlación NO es causa}
+  \begin{center}
+  \begin{tikzpicture}[caja/.style={draw=IPNguinda, fill=IPNguindaClara, rounded corners, align=center, minimum width=3.6cm, minimum height=0.85cm, font=\small}]
+    \node[caja] (tercera) at (0,1.8) {\textbf{Temporada navideña}\\(tercera variable)};
+    \node[caja] (a) at (-3.6,0) {Más anuncios};
+    \node[caja] (b) at (3.6,0) {Más ventas};
+    \draw[-{Stealth}, thick] (tercera) -- (a);
+    \draw[-{Stealth}, thick] (tercera) -- (b);
+    \draw[dashed, thick, IPNterracota] (a) -- node[below, font=\scriptsize] {correlacionadas} (b);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{2pt}
+  \small Si $A$ y $B$ van juntas, puede ser que: \textbf{(1)} $A$ influya en $B$; \textbf{(2)} $B$ influya en $A$ (\enquote{como vendí más, tuve más presupuesto}); \textbf{(3)} una tercera cosa mueva a las dos; o \textbf{(4)} sea casualidad.
+  \vspace{4pt}
+  \begin{block}{¿Y cómo se prueba la causa?}
+    \small Con un \textbf{experimento}, como la prueba A/B del Capítulo 3: se cambia una sola cosa, al azar, y se compara.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Trampa 2: Pearson solo ve líneas rectas}
+  \begin{columns}[c]
+    \column{0.42\textwidth}\centering
+    \nube[title={$r=0.00$}, xlabel={Veces que se vio el anuncio}, ylabel={Ganas de comprar}, label style={font=\scriptsize}]{\curva}
+    \column{0.54\textwidth}
+    \small
+    Ejemplo ilustrativo: al principio, ver más el anuncio aumenta las ganas de comprar; después, \textbf{cansa}.
+    \vspace{8pt}
+    \begin{alertblock}{$r \approx 0$ no significa \enquote{no hay relación}}
+      Significa \enquote{no hay relación \textbf{en línea recta}}. Aquí la relación es clarísima, pero es curva.
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Trampa 3: un solo dato puede engañarte}
+  \begin{columns}[T]
+    \column{0.40\textwidth}\centering
+    \nube[height=0.76\linewidth, title={Con la semana viral: $r=0.93$}]{\atipico}
+    \column{0.40\textwidth}\centering
+    \nube[height=0.76\linewidth, title={Sin ella: $r=0.16$}]{\sinAtipico}
+  \end{columns}
+  \vspace{4pt}
+  \begin{block}{Qué hacer}
+    \footnotesize No borres datos para que el número \enquote{quede bonito}. Investiga qué pasó (¿video viral?, ¿error de captura?, ¿oferta especial?) y reporta el resultado \textbf{con y sin} ese dato, explicando por qué.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Trampa 4: el mismo $r$, historias muy distintas}
+  \begin{columns}[T]
+    \column{0.24\textwidth}\centering \nube[title={I: $r=0.82$}]{\ansUno}\\ \scriptsize Nube normal.
+    \column{0.24\textwidth}\centering \nube[title={II: $r=0.82$}]{\ansDos}\\ \scriptsize Es una curva.
+    \column{0.24\textwidth}\centering \nube[title={III: $r=0.82$}]{\ansTres}\\ \scriptsize Recta casi perfecta con un dato raro.
+    \column{0.24\textwidth}\centering \nube[title={IV: $r=0.82$}]{\ansCuatro}\\ \scriptsize Un solo punto crea toda la relación.
+  \end{columns}
+  \vspace{8pt}
+  \begin{alertblock}{Regla de oro}
+    \centering \textbf{Primero mira la gráfica; después lee el número.}
+  \end{alertblock}
+  \fuente{Cuarteto de Anscombe (1973).}
+\end{frame}
+
+\begin{frame}{Lista de revisión antes de recomendar algo}
+  \begin{enumerate}
+    \item ¿Ya \textbf{miré la gráfica}? ¿La forma se parece a una recta?
+    \vspace{3pt}
+    \item ¿Hay algún \textbf{punto raro} que esté mandando en el resultado?
+    \vspace{3pt}
+    \item ¿\textbf{Cuántos datos} tengo? Con muy pocos (digamos, menos de 10), un $r$ alto puede salir por casualidad; tener más de 10 tampoco lo garantiza.
+    \vspace{3pt}
+    \item ¿Puede haber una \textbf{tercera variable} (temporada, promoción, precio)?
+    \vspace{3pt}
+    \item ¿Probé \textbf{muchas parejas}? Entre muchas, alguna sale alta por puro azar.
+    \vspace{3pt}
+    \item ¿Mi frase dice \textbf{\enquote{se asocia}} y no \enquote{causa}?
+  \end{enumerate}
+\end{frame}
+
+%================================================
+\section{Laboratorio sin programar}
+%================================================
+\begin{frame}{La aplicación de la clase: 3 pasos}
+  \begin{columns}[c]
+    \column{0.40\textwidth}
+    \small Abre \texttt{pearson\_interactivo.html} con doble clic. No requiere instalar nada ni internet.
+    \vspace{6pt}
+    \begin{enumerate}
+      \item \textbf{Carga tu Excel} (o prueba con el ejemplo). La app toma los nombres y el número de variables de tu archivo.
+      \item \textbf{Mapa:} todas las variables contra todas. Azul = positiva; rojo = negativa.
+      \item \textbf{Pareja:} gráfica, $r$, $r^2$, lectura en palabras, avisos y cálculo paso a paso.
+    \end{enumerate}
+    \column{0.57\textwidth}\centering
+    \includegraphics[width=\linewidth]{app_mapa.png}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Paso 3 de la app: analiza una pareja}
+  \centering
+  \includegraphics[height=0.70\textheight,width=\textwidth,keepaspectratio]{app_pareja.png}\\[2pt]
+  \footnotesize Haz \textbf{clic en un punto} para quitarlo y observa cuánto cambia $r$.
+\end{frame}
+
+\begin{frame}{Cómo reemplazar el Excel de ejemplo por el tuyo}
+  \small Descarga \texttt{pearson\_datos\_ejemplo.xlsx}, cambia nombres y datos, guárdalo y cárgalo.
+  \begin{center}\footnotesize
+  \begin{tabular}{|c|l|c|c|}
+    \hline
+    \rowcolor{IPNguinda}\color{white} & \color{white}A & \color{white}B & \color{white}C\\ \hline
+    1 & Campaña & Gasto (MXN) & Clics\\ \hline
+    2 & Verano & 1500 & 320\\ \hline
+    3 & Regreso a clases & 2800 & 510\\ \hline
+  \end{tabular}
+  \end{center}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{exampleblock}{Sí}
+      \footnotesize
+      \begin{itemize}
+        \item Nombres en la primera fila.
+        \item Una fila por observación.
+        \item Las columnas que quieras (mínimo 2 numéricas).
+        \item Celda vacía si falta un dato.
+      \end{itemize}
+    \end{exampleblock}
+    \column{0.48\textwidth}
+    \begin{alertblock}{No}
+      \footnotesize
+      \begin{itemize}
+        \item Celdas combinadas.
+        \item Filas de totales o promedios.
+        \item Escribir 0 cuando no hay dato.
+        \item Datos personales (nombres, correos, teléfonos).
+      \end{itemize}
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Actividad guiada con el ejemplo}
+  \small Tienda en línea ficticia, 20 semanas, 6 variables.
+  \begin{enumerate}
+    \item ¿Cuál es la pareja con la relación \textbf{más fuerte}? Escribe su $r$.
+    \vspace{4pt}
+    \item ¿Con qué variable se relacionan las \textbf{publicaciones}? ¿Y qué pasa entre publicaciones y ventas? ¿Qué le dirías a quien administra las redes?
+    \vspace{4pt}
+    \item Interpreta signo y fuerza de \textbf{tiempo de carga con ventas}.
+    \vspace{4pt}
+    \item Para \textbf{anuncios con ventas}: reporta $r$ y $r^2$. ¿Puedes afirmar que los anuncios \emph{causan} las ventas? ¿Qué experimento harías?
+    \vspace{4pt}
+    \item Activa \enquote{Promedios y cuadrantes}: ¿en cuáles caen casi todos los puntos? Quita uno y anota cuánto cambia $r$.
+  \end{enumerate}
+\end{frame}
+
+%================================================
+\section{Cierre}
+%================================================
+\begin{frame}{¿Quedó claro? Responde antes de avanzar}
+  \small
+  \begin{enumerate}
+    \item Horas de espera en el chat y satisfacción: $r=-0.82$. ¿Cómo lo lees?
+    \vspace{5pt}
+    \item ¿Cuál relación es más fuerte: $r=-0.75$ o $r=+0.60$?
+    \vspace{5pt}
+    \item Con $r=0.05$, ¿puedes asegurar que las variables no tienen ninguna relación?
+    \vspace{5pt}
+    \item Ventas de helado y búsquedas de lentes de sol: $r=0.90$. ¿El helado provoca las búsquedas?
+    \vspace{5pt}
+    \item Si $r=0.60$, ¿cuánto vale $r^2$ y qué significa?
+  \end{enumerate}
+  \vspace{4pt}
+  {\scriptsize\color{IPNgris} Las cifras de estas preguntas son hipotéticas.}
+\end{frame}
+
+\begin{frame}{Respuestas}
+  \small
+  \begin{enumerate}
+    \item Negativa y fuerte: a más espera, la satisfacción tiende a ser menor.
+    \vspace{5pt}
+    \item $-0.75$: para la fuerza se ignora el signo.
+    \vspace{5pt}
+    \item No. Puede haber un patrón curvo: hay que mirar la gráfica.
+    \vspace{5pt}
+    \item No hay base para decirlo. El calor es una tercera variable que puede mover ambas.
+    \vspace{5pt}
+    \item $r^2=0.36$: cerca del 36\,\% de la variación de una se asocia, en línea recta, con la otra.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Aprendizaje autónomo}
+  \small
+  \begin{enumerate}
+    \item Arma un Excel con \textbf{al menos 3 variables numéricas} y \textbf{20 observaciones} (por ejemplo, tus publicaciones: alcance, me gusta, comentarios, duración del video). Sin datos personales de terceros; di de dónde salieron.
+    \vspace{4pt}
+    \item Cárgalo en \texttt{pearson\_interactivo.html} y entrega la captura del \textbf{mapa}.
+    \vspace{4pt}
+    \item Elige \textbf{dos parejas} y para cada una entrega: gráfica, $r$, $r^2$ y una interpretación de máximo cuatro líneas.
+    \vspace{4pt}
+    \item Responde: ¿qué trampa de las cuatro es la más probable en tus datos y por qué?
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Evidencias del portafolio}
+  \begin{block}{Pasos para subir los trabajos al portafolio}
+    \begin{itemize}
+      \item Accede a esta carpeta de evidencia: \url{https://drive.google.com/drive/folders/1sr_SAVkl_Mjil6ZRWz3O2mveMoZVW6cp?usp=sharing}
+      \item Crea una carpeta con tu nombre y organiza en ella todos tus entregables del semestre.
+      \item Considera los tiempos límite establecidos para cada actividad.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Cinco ideas para llevarte}
+  \begin{enumerate}
+    \item $r$ va de $-1$ a $+1$: el \textbf{signo} es la dirección y el \textbf{tamaño} es la fuerza.
+    \vspace{4pt}
+    \item Solo mide relaciones en \textbf{línea recta}.
+    \vspace{4pt}
+    \item \textbf{Primero la gráfica}, después el número.
+    \vspace{4pt}
+    \item Pocos datos o un dato extremo pueden engañar.
+    \vspace{4pt}
+    \item \textbf{Correlación no es causa}: sirve para encontrar pistas que luego se prueban.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Referencias}
+  \footnotesize
+  \begin{itemize}
+    \item[] Anscombe, F. J. (1973). Graphs in statistical analysis. \textit{The American Statistician, 27}(1), 17--21. \url{https://doi.org/10.1080/00031305.1973.10478966}
+    \vspace{4pt}
+    \item[] Cohen, J. (1988). \textit{Statistical power analysis for the behavioral sciences} (2.\textsuperscript{a} ed.). Lawrence Erlbaum Associates.
+  \end{itemize}
+\end{frame}
+
+\end{document}

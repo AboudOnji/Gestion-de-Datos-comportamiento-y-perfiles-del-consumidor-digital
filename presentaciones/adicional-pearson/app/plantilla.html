@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correlación de Pearson · Clase extra</title>
+<meta name="author" content="Dr. Aboud Barsekh Onji">
+<style>
+:root{--guinda:#6F1D46;--dorado:#B8975A;--bg:#F6F4F1;--texto:#1F1B1D;--suave:#5E5659;--borde:#E2DCD8;--rosa:#F3E8EE;--azul:#1F5FA0;--rojo:#B24A2C}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--guinda);color:#fff;border-bottom:4px solid var(--dorado);padding:14px 20px}
+header div{max-width:1100px;margin:0 auto}
+header small{display:block;color:#E9D9B4;font-weight:700}
+header h1{margin:2px 0 0;font-size:1.4rem}
+main{max-width:1100px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+section.panel{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:16px 20px;min-width:0}
+h2{margin:0 0 10px;color:var(--guinda);font-size:1.15rem;display:flex;gap:10px;align-items:center}
+h2 span{background:var(--guinda);color:#fff;border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;font-size:1rem;flex:none}
+h3{font-size:1rem;margin:18px 0 6px}
+.nota{font-size:.85rem;color:var(--suave)}
+button.btn{font:inherit;font-weight:600;font-size:.9rem;padding:8px 14px;border-radius:6px;border:1px solid var(--guinda);background:var(--guinda);color:#fff;cursor:pointer}
+button.btn.sec{background:#fff;color:var(--guinda)}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#soltar{display:block;position:relative;text-align:center;border:2px dashed var(--dorado);background:var(--rosa);color:var(--guinda);border-radius:10px;padding:22px 12px;cursor:pointer}
+#soltar.encima{border-color:var(--guinda);filter:brightness(.96)}
+#soltar input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+#soltar:focus-within{outline:2px solid var(--guinda)}
+#soltar b{font-size:1.1rem;display:block}
+#error{background:#FBEDE8;border-left:4px solid var(--rojo);padding:10px 12px;border-radius:4px;margin-top:10px}
+#estado{margin-top:12px}
+#avisos{margin:6px 0 0;padding-left:20px;font-size:.85rem;color:var(--suave)}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--borde);border-radius:999px;padding:4px 12px;margin:4px 6px 0 0;cursor:pointer;font-size:.9rem;background:#fff}
+.chip:has(input:checked){background:var(--rosa);border-color:var(--guinda)}
+input[type=checkbox]{accent-color:var(--guinda)}
+select{font:inherit;padding:6px 8px;border:1px solid var(--borde);border-radius:6px;max-width:100%}
+summary{cursor:pointer;color:var(--guinda);font-weight:600;margin-top:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:.85rem}
+th,td{border:1px solid var(--borde);padding:5px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{background:#FBFAF8}
+tfoot td{font-weight:700;background:var(--rosa)}
+td.pos{color:var(--azul);font-weight:600}
+td.neg{color:var(--rojo);font-weight:600}
+#resultados{display:flex;flex-direction:column;gap:16px}
+table.matriz th{font-weight:600}
+table.matriz thead th{text-align:center}
+table.matriz td{padding:0;text-align:center;min-width:62px}
+table.matriz td button{display:block;width:100%;height:38px;border:0;font:inherit;font-weight:600;cursor:pointer}
+table.matriz td button:hover{filter:brightness(1.12)}
+table.matriz td button.sel{box-shadow:inset 0 0 0 3px #1F1B1D}
+table.matriz td.diag{background:#ECE8E5;color:var(--suave);text-align:center}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--suave);margin:8px 0 0}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+button.enlace{font:inherit;background:none;border:0;padding:0;color:var(--azul);text-decoration:underline;cursor:pointer;text-align:left}
+.selectores{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.selectores label{display:flex;flex-direction:column;font-size:.85rem;font-weight:600;flex:1 1 220px;min-width:0}
+.dos-col{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:12px}
+@media(max-width:860px){.dos-col{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;display:block}
+.rej{stroke:#EAE6E3}.marca{font-size:11px;fill:#5E5659}.titulo-eje{font-size:13px;font-weight:600;fill:#1F1B1D}
+.punto{fill:#6F1D46;fill-opacity:.82;stroke:#fff;stroke-width:1.5;cursor:pointer}
+.punto:hover,.punto:focus{stroke:#1F1B1D;stroke-width:2.5;outline:none}
+.punto.ppos{fill:#1F5FA0}.punto.pneg{fill:#B24A2C}
+.punto.fuera{fill:#fff;stroke:#9A9294;stroke-dasharray:3 2}
+.recta{stroke:#B8975A;stroke-width:3}
+.media{stroke:#5E5659;stroke-dasharray:6 4}
+.signo{font-size:12px;font-weight:700}.signo.pos{fill:#1F5FA0}.signo.neg{fill:#B24A2C}
+.grande{font-size:3.2rem;font-weight:800;line-height:1;color:var(--guinda)}
+#veredicto{font-weight:700;font-size:1.1rem}
+.termometro{position:relative;margin:18px 0 4px;height:16px;border-radius:8px;background:linear-gradient(90deg,#B24A2C,#fff 50%,#1F5FA0);border:1px solid var(--borde)}
+#marcador{position:absolute;top:-6px;width:6px;height:26px;margin-left:-3px;background:#1F1B1D;border-radius:3px}
+.escala{display:flex;justify-content:space-between;font-size:.78rem;color:var(--suave)}
+.caja{background:var(--rosa);border-left:4px solid var(--guinda);border-radius:4px;padding:10px 12px;margin-top:12px}
+#alertas{padding-left:20px;font-size:.9rem}
+.formula{background:#FBFAF8;border:1px solid var(--borde);border-radius:6px;padding:10px 12px}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 24px;font-size:.8rem;color:var(--suave)}
+</style>
+</head>
+<body>
+<header><div>
+  <small>Instituto Politécnico Nacional - Dr. Aboud Barsekh Onji</small>
+  <h1>Correlación de Pearson con tus datos de Excel</h1>
+</div></header>
+<main>
+  <section class="panel">
+    <h2><span>1</span> Carga tu Excel</h2>
+    <label id="soltar"><input type="file" id="archivo" accept=".xlsx,.xls,.xlsm,.ods,.csv"><b>📂 Haz clic aquí o arrastra tu archivo de Excel</b>Se aceptan .xlsx, .xls, .ods y .csv. Tus datos no salen de tu computadora.</label>
+    <div class="botones">
+      <button class="btn" id="usarEjemplo">▶ Probar con el ejemplo</button>
+      <button class="btn sec" id="bajarEjemplo">⬇ Descargar el Excel de ejemplo</button>
+    </div>
+    <details>
+      <summary>¿Cómo preparo mi Excel?</summary>
+      <ol>
+        <li><b>Fila 1:</b> los nombres de las variables. La app usa esos mismos nombres.</li>
+        <li><b>Desde la fila 2:</b> una fila por observación (semana, cliente, publicación, campaña…).</li>
+        <li><b>Una columna por variable.</b> Mínimo 2 con números; puedes poner todas las que necesites.</li>
+        <li>Las columnas de texto o fecha no se analizan (la primera sirve para nombrar cada punto).</li>
+        <li>Sin celdas combinadas ni filas de totales. Si falta un dato, deja la celda vacía: <b>no escribas 0</b>.</li>
+      </ol>
+    </details>
+    <div id="error" hidden role="alert"></div>
+    <div id="estado" aria-live="polite"></div>
+    <ul id="avisos"></ul>
+    <label id="campoHoja" hidden>Hoja del Excel: <select id="hoja"></select></label>
+    <div id="zonaVariables" hidden>
+      <h3>Variables que se analizan (desmarca las que no te interesen)</h3>
+      <div id="variables"></div>
+      <details><summary>Ver mis datos</summary><div class="scroll" id="previa"></div></details>
+    </div>
+  </section>
+
+  <div id="resultados" hidden>
+    <section class="panel">
+      <h2><span>2</span> Mapa de correlaciones: todas contra todas</h2>
+      <p id="faltan" hidden>Marca al menos 2 variables.</p>
+      <div id="paso2cuerpo">
+        <p class="nota">Cada casilla es el valor de r entre la variable de la fila y la de la columna. <b>Haz clic en una casilla</b> para verla en el paso 3.</p>
+        <div class="scroll" id="matriz"></div>
+        <div class="leyenda"><span><i style="background:#1F5FA0"></i>Positiva: suben juntas</span><span><i style="background:#fff;border:1px solid #ccc"></i>Cerca de 0: sin línea recta</span><span><i style="background:#B24A2C"></i>Negativa: una sube y la otra baja</span></div>
+        <h3>Las relaciones más fuertes</h3>
+        <ol id="ranking"></ol>
+        <button class="btn sec" id="bajarResultados">⬇ Descargar resultados en Excel</button>
+      </div>
+    </section>
+
+    <section class="panel" id="paso3">
+      <h2><span>3</span> Analiza una pareja</h2>
+      <div class="selectores">
+        <label>Variable X (horizontal)<select id="selX"></select></label>
+        <button class="btn sec" id="invertir" title="Intercambiar X y Y: r no cambia">⇄</button>
+        <label>Variable Y (vertical)<select id="selY"></select></label>
+      </div>
+      <div class="dos-col">
+        <div>
+          <label class="chip"><input type="checkbox" id="verRecta" checked> Recta de tendencia</label>
+          <label class="chip"><input type="checkbox" id="verCuadrantes"> Promedios y cuadrantes</label>
+          <div id="grafica"></div>
+          <p class="nota" id="punto">Pasa el cursor por un punto para ver de qué dato se trata.</p>
+          <p class="nota">Experimento: <b>haz clic en un punto</b> para quitarlo del cálculo (otro clic lo regresa). <span id="usados"></span></p>
+          <button class="btn sec" id="restaurar" hidden></button>
+        </div>
+        <div>
+          <div class="nota">Coeficiente de Pearson</div>
+          <div><span class="nota">r = </span><span class="grande" id="valorR" aria-live="polite">—</span></div>
+          <div id="veredicto"></div>
+          <div class="termometro"><div id="marcador"></div></div>
+          <div class="escala"><span>−1</span><span>0</span><span>+1</span></div>
+          <div class="caja" id="frase"></div>
+          <p id="r2"></p>
+          <h3>⚠ Antes de concluir</h3>
+          <ul id="alertas"></ul>
+          <p class="nota">Guía del curso (para el valor sin signo): menor de 0.10 casi nula · 0.10 a 0.29 débil · 0.30 a 0.69 moderada · 0.70 o más fuerte. Es orientativa: otros autores usan otros cortes.</p>
+        </div>
+      </div>
+      <details><summary>Ver el cálculo paso a paso</summary><div id="pasos"></div></details>
+    </section>
+  </div>
+</main>
+<footer>Clase extra · Laboratorio: Gestión de datos, comportamiento y perfiles del consumidor digital. Lectura de Excel con SheetJS (Apache-2.0). El Excel de ejemplo contiene datos simulados.</footer>
+<script>/*__XLSX__*/</script>
+<script>window.EXCEL_EJEMPLO='/*__EJEMPLO__*/';</script>
+<script>/*__PEARSON__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
