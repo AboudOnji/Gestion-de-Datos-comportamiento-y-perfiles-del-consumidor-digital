@@ -1,0 +1,118 @@
+% clave-examen-extra.tex — Clave de referencia para el profesor (NO distribuir)
+% Cifras comprobadas con scratch script en Python (numpy), 2026-12-16.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[default]{lato}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,enumitem,booktabs,xcolor,titlesec}
+\definecolor{guinda}{HTML}{6F1D46}
+\titleformat{\section}{\large\bfseries\color{guinda}}{}{0em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.4em}
+\pagestyle{plain}
+\begin{document}
+{\Large\bfseries\color{guinda} Clave de referencia — Examen extraordinario «Semilla Viva»}\\
+{\small Uso exclusivo del profesor. Son cifras de referencia, no respuestas únicas: la rúbrica
+premia el razonamiento.}
+
+\section{Reto 1. Patrocinio o temporada (Anexo A)}
+\begin{itemize}
+  \item Salto abril$\to$mayo actual: $51-35=+16$ mil (+45.7\,\%; la agencia redondea a 46\,\%).
+  Mismo tramo del año anterior (sin patrocinio): $41-30=+11$ (+36.7\,\%).
+  \item Tendencia ene–abr: diferencias $4,4,5,5$ (prom.\ $+4.5$ mil); cocientes
+  $1.200,1.182,1.185,1.167$ (prom.\ $\times1.183$).
+  \item Mayo esperado sin patrocinio: aditivo $41+4.5=45.5$ $\Rightarrow$ residual $5.5$ mil;
+  multiplicativo $41\times1.183=48.5$ $\Rightarrow$ residual $2.5$ mil. El patrocinio
+  \emph{podría} explicar solo $2.5$–$5.5$ de los 16 mil (16–34\,\% del salto); el resto es temporada (+tendencia).
+  \item Junio: $52$ frente a $48.5$–$52.1$ esperado: residual $\approx0$–$3.5$; sin evidencia clara de efecto duradero.
+  \item No se sostiene «fue un éxito»: visitas $\neq$ ventas; un solo mes; sin grupo de control. Pedir ventas/ingresos por
+  región o código, y costo del patrocinio.
+\end{itemize}
+
+\section{Reto 2. Atribución (Anexo B; 615 compras de 9,200 personas)}
+\begin{center}\small
+\begin{tabular}{lrrrr}
+\toprule
+Canal & Último clic & Primer clic & Lineal & Remoción (compras perdidas) \\
+\midrule
+Video    & 30 (4.9\,\%)   & 306 (49.8\,\%) & 145.3 (23.6\,\%) & 306 (49.8\,\%)\\
+Búsqueda & 248 (40.3\,\%) & 207 (33.7\,\%) & 246.7 (40.1\,\%) & 445 (72.4\,\%)\\
+Correo   & 0 (0\,\%)      & 48 (7.8\,\%)   & 57.7 (9.4\,\%)   & 149 (24.2\,\%)\\
+Directo  & 337 (54.8\,\%) & 54 (8.8\,\%)   & 165.3 (26.9\,\%) & 337 (54.8\,\%)\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item La cifra de la agencia es correcta \emph{solo} con último clic (40.3\,\% y 4.9\,\%); Directo cierra más (54.8\,\%).
+  \item Video inicia 5,200 recorridos y 306 compras. «Solo Video» convierte 1\,\% (30/3,000), pero recorridos con Video
+  convierten 10–16\,\% frente a 5\,\% de «Solo Búsqueda» y 6\,\% de «Solo Directo».
+  \item «Búsqueda» mezcla orgánica y de pago: no respalda duplicar la búsqueda \emph{de pago}. Ningún modelo es causal
+  (reglas de reparto sobre datos observacionales). AIDAS: Video = atención/interés; Búsqueda/Correo = interés/deseo;
+  Directo = acción.
+\end{itemize}
+
+\section{Reto 3. Embudo GA4 (Anexo C)}
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & ver$\to$carrito & carrito$\to$pago & pago$\to$envío & envío$\to$compra & total \\
+\midrule
+Nuevos      & 15.0\,\% & 60.0\,\% & \textbf{40.0\,\%} & 80.1\,\% & 2.88\,\%\\
+Recurrentes & 25.0\,\% & 80.0\,\% & \textbf{85.0\,\%} & 80.1\,\% & 13.61\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+Mayor brecha: \texttt{begin\_checkout}$\to$\texttt{add\_shipping\_info} (45 pp), donde se obliga a crear cuenta
+(C5). Hipótesis: (1) registro obligatorio/teléfono; (2) los recurrentes ya tienen cuenta o mayor intención.
+Comprobar: prueba A/B de pago como invitado; evento de abandono en el formulario. No se puede concluir: que
+«recurrente» sea la misma persona (es navegador/dispositivo; cookies, consentimiento); causalidad; montos;
+qué pasa entre dispositivos. Privacidad: pedir el teléfono sin necesidad (minimización de datos).
+
+\section{Reto 4. Pearson (Anexo D)}
+$r(\text{inversión},\text{ventas})=0.983$ ($r^2=0.967$); $r(\text{lluvia},\text{ventas})=0.976$;
+$r(\text{inversión},\text{lluvia})=0.987$. La inversión siguió a la temporada: variable de confusión; la semana 8
+mezcla patrocinio y fin de semana largo. $r^2$ = proporción de variación compartida, no efecto por peso. Diseño:
+alternar inversión alta/baja por semanas o por regiones con la misma temporada (regiones de control).
+
+\section{Reto 5. Ética y canales}
+\begin{itemize}
+  \item 4 «Solo quedan 3» siempre: patrón oscuro (escasez falsa; verificable contra inventario). Alternativa: mostrar
+  existencias reales o fecha real de fin de temporada de siembra.
+  \item 5 Casilla premarcada + renovación anual sin aviso: patrón oscuro (consentimiento no activo; C11). Alternativa:
+  casilla sin marcar, aviso previo a cada cobro y cancelación en línea con el mismo número de pasos.
+  \item 6 Kit para principiantes primero con leyenda verdadera: \textit{nudge} aceptable si la leyenda es verificable,
+  el orden se puede cambiar y no oculta alternativas.
+  \item Métricas de daño: cancelaciones, contracargos, quejas, devoluciones, retención a 90 días, reseñas negativas.
+  \item Anexo G: criterios durables (modelo de negocio, intermediación de datos, interoperabilidad, exposición
+  regulatoria). Lo esperado: la tienda propia gana en reglas conjuntiva/lexicográfica con «datos»; la red social
+  puede ganar en aditiva si se pesa mucho el alcance.
+\end{itemize}
+
+\section{Reto 6. Figuras, Assael, Fishbein e influencers}
+\begin{itemize}
+  \item Figuras: C1 usuaria (hija) y compradora (madre); C2 influenciadora (maestra); C3 decisora (directora) y
+  quien propone; C4 evaluador; C9 prosumidor; C12 comprador (hijo/a), usuario e influenciador (padre). C5/C10/C11
+  no son figuras sino evidencia de fricción y transparencia.
+  \item Assael: C4 complejo; C6 habitual; C7 búsqueda de variedad; C8 reductor de disonancia. La afirmación 8 no
+  se sostiene: el tipo depende del episodio, no del cliente.
+  \item Fishbein: $A$ = Balcón $24+14+5+6=49$; Escolar $21+12+4+18=55$; Hidropónico $9+4+9+12=34$.
+  $SN$ = Balcón $0+10+4=14$; Escolar $21+0+4=25$; Hidropónico $7+15+12=34$.
+  Con $w_A=1-w_N$: Escolar $=55-30w_N$, Hidropónico $=34$, Balcón $=49-35w_N$. Gana Escolar si $w_N<0.70$;
+  Hidropónico si $w_N>0.70$; Balcón nunca. Implicación: la maestra pesa mucho (opción I).
+  \item Influencers: actriz $2{,}500{,}000\times0.006=15{,}000$ interacciones, \$13.33 c/u; micro
+  $280{,}000\times0.04=11{,}200$, \$12.50 c/u. Casi iguales: deciden comunidades (6 vs 1), puentes, datos
+  autodeclarados (capturas elegidas) y etiqueta de publicidad (la actriz la omite: problema ético y legal).
+\end{itemize}
+
+\section{Reto 7. Presupuestos de referencia (\$280,000)}
+Coherentes con el análisis: E+F+I+C+G $=280$; E+F+B $=245$; E+F+I+B $=290$ (\emph{excede}: inválido).
+H debe rechazarse; A y D difícilmente se justifican con la evidencia. El experimento debe tener control
+(regiones o semanas alternas) y considerar la temporada.
+
+\section{Veredictos esperados (afirmaciones 1–8)}
+1 no se sostiene (temporada); 2 la cifra es cierta solo con último clic, la conclusión no se sostiene;
+3 no se sostiene (confusión); 4 y 5 no se sostienen (patrones oscuros); 6 se sostiene con condiciones;
+7 no se sostiene (alcance $\neq$ interacción; omitir etiqueta); 8 no se sostiene (C4, C6, C7, C8).
+\end{document}

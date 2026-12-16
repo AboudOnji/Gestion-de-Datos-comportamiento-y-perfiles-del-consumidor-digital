@@ -1,0 +1,440 @@
+% reto-examen-extra.tex
+% Examen extraordinario en formato de reto analítico — caso «Semilla Viva»
+% Laboratorio: Gestión de datos, comportamiento y perfiles del consumidor digital
+% Lic. en Mercadotecnia Digital · ESCA Unidad Santo Tomás · IPN
+% Modelo: reto-analitico-sesiones04-08 (Café Nómada). Integra sesiones 4 a 9,
+% Google Analytics 4, influencers y la clase extra de correlación de Pearson.
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}
+\usepackage[default]{lato}
+\usepackage{geometry}
+\geometry{top=2.2cm, bottom=2.2cm, left=2.3cm, right=2.3cm}
+\usepackage{csquotes}
+\usepackage{enumitem}
+\usepackage{array,tabularx,colortbl}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ---------------------------------------------------------------- datos editables
+\newcommand{\correoProfesor}{aboudonji@gmail.com}
+\newcommand{\fechaLimite}{jueves 17 de diciembre de 2026 a las 23:59~h (hora del centro de México)}
+% --------------------------------------------------------------------------------
+
+\definecolor{guinda}{HTML}{6F1D46}
+\definecolor{guindaclaro}{HTML}{F5EAF0}
+\definecolor{gristexto}{HTML}{555555}
+
+\hypersetup{colorlinks=true, linkcolor=guinda, urlcolor=guinda,
+  pdftitle={Examen extraordinario -- Reto analítico Semilla Viva},
+  pdfauthor={Dr. Aboud Barsekh-Onji}}
+
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\cfoot{\small\color{gristexto} Examen extraordinario · Reto Semilla Viva · IPN · Página \thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45\baselineskip}
+
+\titleformat{\section}{\Large\bfseries\color{guinda}}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{guinda!85!black}}{}{0em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+
+\newtcolorbox{caja}[1][]{colback=guindaclaro, colframe=guinda, boxrule=0.8pt, arc=0mm,
+  left=7pt, right=7pt, top=5pt, bottom=5pt, breakable, #1}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\encab}{\rowcolor{guinda}}
+\newcommand{\h}[1]{\textcolor{white}{\textbf{#1}}}
+\newcommand{\nota}[1]{{\small\itshape\color{gristexto}#1\par}}
+\renewcommand{\arraystretch}{1.25}
+\arrayrulecolor{gray!60}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt, topsep=2pt}
+\setlist[itemize]{leftmargin=1.6em, itemsep=1pt, topsep=2pt}
+
+\begin{document}
+
+\begin{center}
+  {\small Instituto Politécnico Nacional · ESCA Unidad Santo Tomás}\\
+  {\small Lic. en Mercadotecnia Digital · Laboratorio: Gestión de datos, comportamiento y perfiles del consumidor digital}\\
+  {\small Dr. Aboud Barsekh-Onji}\\[8pt]
+  {\LARGE\bfseries\color{guinda} Examen extraordinario}\\[2pt]
+  {\Large\bfseries\color{guinda} Reto analítico: ¿Sembrar o regar el dinero?}\\[4pt]
+  {\small Caso «Semilla Viva» · Integra las sesiones 4 a 9, Google Analytics 4, influencers y correlación de Pearson}\\
+  {\small Entrega por correo electrónico a más tardar el \textbf{\fechaLimite}}
+\end{center}
+
+\begin{caja}
+\textbf{Tu misión.} La dirección de Semilla Viva tiene que repartir el presupuesto de la
+próxima temporada y la agencia ya le mandó su informe con recomendaciones. Te toca hacer el
+análisis: revisa la evidencia, separa lo que se sostiene de lo que no y entrega un
+\textbf{reporte con tu recomendación}.
+
+\textbf{Reglas del juego.} Es un reto abierto: puedes usar lo que quieras (apuntes, el libro
+del curso, internet, Excel, las apps de la clase, inteligencia artificial). El reporte es
+\textbf{individual} y \textbf{tú respondes por cada cifra y cada afirmación}. No se califica
+encontrar «la respuesta correcta», sino \textbf{la calidad de tu análisis y de tu criterio}.
+\end{caja}
+
+\section{El caso}
+
+Semilla Viva es una marca mexicana (ficticia) que vende en línea kits para huerto urbano
+(semillas, sustrato, macetas y guía), por pedido o con la suscripción «caja de temporada».
+Le compran personas que cultivan para sí, madres y padres que lo compran para sus hijos,
+escuelas que lo usan en clase y quienes lo regalan. Las ventas suben con la temporada de
+lluvias y de siembra (de abril a julio).
+
+\subsection{Informe de la agencia (resumen enviado a la dirección)}
+\begin{enumerate}
+  \item «El patrocinio de mayo en el programa de jardinería de una plataforma de
+  \textit{streaming} fue un éxito: las visitas al sitio \textbf{subieron 46\,\%} de abril a
+  mayo. Recomendamos repetirlo en otoño y pagar más».
+  \item «Búsqueda \textbf{cierra el 40\,\% de las ventas} y los videos cortos solo el 5\,\%.
+  Hay que apagar los videos y duplicar la búsqueda de pago».
+  \item «La correlación entre lo que invertimos en anuncios y las ventas semanales es de
+  \textbf{0.98}: cada peso en anuncios se multiplica. Hay que subir la inversión».
+  \item «Para acelerar la compra, todas las fichas mostrarán \textbf{"Solo quedan 3 kits"},
+  siempre».
+  \item «La casilla \textbf{"Suscribirme a la caja de temporada" vendrá marcada}, con
+  renovación anual automática y sin aviso previo».
+  \item «En el catálogo pondremos primero el kit para principiantes, con la leyenda
+  \textbf{"El más elegido por quienes empiezan"}» (según la agencia, es el más vendido entre
+  primeras compras del último trimestre y el de menos devoluciones).
+  \item «La actriz tiene \textbf{2.5 millones de seguidores}. Para que se vea natural,
+  publicará \textbf{sin la etiqueta de publicidad}».
+  \item «Nuestros clientes son \textbf{compradores impulsivos}: un solo anuncio de oferta
+  funciona para todos».
+\end{enumerate}
+\textbf{Presupuesto disponible para la temporada: \$280,000 MXN.} No alcanza para todo.
+
+\section{La evidencia}
+\nota{Todas las cifras, empresas y comentarios del caso son ficticios y se crearon con fines
+didácticos. Puede haber datos que no necesites, datos que no prueben lo que parecen probar y
+datos que te falten: detectarlo es parte del reto.}
+
+\subsection{Anexo A. Visitas al sitio (miles de sesiones por mes, Google Analytics 4)}
+{\small
+\begin{tabularx}{\textwidth}{|l|*{12}{>{\centering\arraybackslash}X|}}
+\hline\encab
+\h{Año} & \h{Ene} & \h{Feb} & \h{Mar} & \h{Abr} & \h{May} & \h{Jun} & \h{Jul} & \h{Ago} & \h{Sep} & \h{Oct} & \h{Nov} & \h{Dic}\\\hline
+Anterior & 20 & 22 & 27 & 30 & 41 & 44 & 38 & 33 & 29 & 25 & 24 & 31\\\hline
+Actual   & 24 & 26 & 32 & 35 & 51 & 52 & — & — & — & — & — & —\\\hline
+\end{tabularx}}
+\nota{El patrocinio se transmitió solo en mayo del año actual. El año anterior no hubo
+patrocinios. El informe de la agencia se escribió a inicios de julio.}
+
+\subsection{Anexo B. Recorridos de compra de la temporada pasada}
+{\small
+\begin{tabularx}{\textwidth}{|Y|r|r|}
+\hline\encab
+\h{Recorrido (canales en orden)} & \h{Personas} & \h{Compraron}\\\hline
+Video $\rightarrow$ Búsqueda & 1,000 & 110\\\hline
+Video $\rightarrow$ Búsqueda $\rightarrow$ Directo & 500 & 80\\\hline
+Video $\rightarrow$ Correo $\rightarrow$ Directo & 400 & 56\\\hline
+Video $\rightarrow$ Directo & 300 & 30\\\hline
+Solo Video & 3,000 & 30\\\hline
+Solo Búsqueda & 1,800 & 90\\\hline
+Búsqueda $\rightarrow$ Directo & 600 & 72\\\hline
+Búsqueda $\rightarrow$ Correo $\rightarrow$ Directo & 300 & 45\\\hline
+Correo $\rightarrow$ Búsqueda & 400 & 48\\\hline
+Solo Directo & 900 & 54\\\hline
+\textbf{Total} & \textbf{9,200} & \textbf{615}\\\hline
+\end{tabularx}}
+\nota{«Video» son los videos cortos pagados en redes sociales. «Búsqueda» junta resultados
+orgánicos y anuncios de pago: no se separan. «Directo» significa que la persona escribió la
+dirección o usó un marcador. Son recorridos agregados; no se sabe qué vio cada persona fuera
+de estos canales.}
+
+\subsection{Anexo C. Embudo en Google Analytics 4 (usuarios, últimos 30 días)}
+{\small
+\begin{tabularx}{\textwidth}{|Y|r|r|}
+\hline\encab
+\h{Evento} & \h{Usuarios nuevos} & \h{Usuarios recurrentes}\\\hline
+\texttt{view\_item} (ver producto) & 6,000 & 1,800\\\hline
+\texttt{add\_to\_cart} (agregar al carrito) & 900 & 450\\\hline
+\texttt{begin\_checkout} (iniciar pago) & 540 & 360\\\hline
+\texttt{add\_shipping\_info} (capturar envío) & 216 & 306\\\hline
+\texttt{purchase} (comprar) & 173 & 245\\\hline
+\end{tabularx}}
+\nota{Desde que se inicia el pago, el sitio obliga a crear una cuenta (correo, contraseña y
+teléfono). GA4 clasifica como «nuevo» o «recurrente» según el identificador que guarda en el
+navegador o la aplicación. Las fuentes y los periodos de los anexos B y C no son los mismos.}
+
+\subsection{Anexo D. Inversión en anuncios y ventas, ocho semanas de marzo a mayo}
+{\small
+\begin{tabularx}{\textwidth}{|l|*{8}{>{\centering\arraybackslash}X|}}
+\hline\encab
+\h{Semana} & \h{1} & \h{2} & \h{3} & \h{4} & \h{5} & \h{6} & \h{7} & \h{8}\\\hline
+Inversión en anuncios (miles de MXN) & 10 & 12 & 15 & 18 & 25 & 28 & 30 & 22\\\hline
+Kits vendidos & 52 & 55 & 61 & 70 & 98 & 104 & 101 & 80\\\hline
+Días con lluvia en la semana (CDMX) & 0 & 1 & 2 & 2 & 4 & 5 & 5 & 3\\\hline
+\end{tabularx}}
+\nota{La agencia subió la inversión cada semana «porque ya empezaba la temporada». La semana 8
+fue la del patrocinio y la de un fin de semana largo.}
+
+\subsection{Anexo E. Comentarios recibidos (sin nombres)}
+{\small
+\begin{tabularx}{\textwidth}{|l|Y|}
+\hline\encab
+\h{N.º} & \h{Comentario}\\\hline
+C1 & «Mi hija de ocho años riega su jitomate todos los días. Yo compré el kit; ella lo cuida».\\\hline
+C2 & «La maestra de ciencias pasó el enlace en el grupo de WhatsApp de la escuela y varias mamás lo compramos».\\\hline
+C3 & «En la escuela la directora decide qué materiales se compran; yo solo propuse el kit».\\\hline
+C4 & «Tardé tres semanas en decidirme por el sistema de riego automático de \$4,500: vi videos, comparé fichas técnicas y pregunté en un foro».\\\hline
+C5 & «Para pagar me obligó a crear una cuenta y hasta me pidió el teléfono. Lo dejé».\\\hline
+C6 & «Compro la misma bolsa de sustrato cada mes; ya ni lo pienso, le doy "repetir pedido"».\\\hline
+C7 & «Cada temporada pruebo una semilla distinta, aunque la anterior me haya gustado».\\\hline
+C8 & «Dudé entre dos macetas casi iguales. Ya que la compré, busqué reseñas para convencerme de que elegí bien».\\\hline
+C9 & «Subí un video de cómo armé mi huerto en la azotea y me preguntaron por la marca más de treinta veces».\\\hline
+C10 & «Me salió el anuncio con la actriz, pero no sé si de verdad tiene huerto o solo lo anuncia».\\\hline
+C11 & «Me cobraron otra caja que no pedí; no vi que la casilla venía marcada».\\\hline
+C12 & «Se lo regalé a mi papá, que está jubilado; ahora él les enseña a sus vecinos».\\\hline
+\end{tabularx}}
+\nota{Doce comentarios elegidos por la agencia entre los recibidos. No se informó cuántos hubo
+en total ni cómo se eligieron.}
+
+\subsection{Anexo F. Dos propuestas de influencers}
+{\small
+\begin{tabularx}{\textwidth}{|p{3.6cm}|Y|Y|}
+\hline\encab
+\h{Dato} & \h{Opción 1: una actriz} & \h{Opción 2: ocho microcreadores}\\\hline
+Seguidores & 2,500,000 & 280,000 sumando los ocho\\\hline
+Comunidades & Una: espectáculos y estilo de vida & Seis: huerto urbano, crianza, docentes de primaria, cocina, sustentabilidad y vida en departamento\\\hline
+Interacción por publicación & 0.6\,\% (dato de la agencia) & 4.0\,\% (capturas elegidas por cada creador)\\\hline
+Costo (una publicación de cada creador) & \$200,000 & \$140,000\\\hline
+Etiqueta de publicidad & Propone no ponerla & Aceptan ponerla\\\hline
+\end{tabularx}}
+\nota{No hay datos de cuántos seguidores se repiten entre creadores ni de ventas atribuibles a
+ninguno.}
+
+\subsection{Anexo G. Tres canales de venta}
+{\small
+\begin{tabularx}{\textwidth}{|p{3.3cm}|Y|Y|Y|}
+\hline\encab
+\h{Dato} & \h{Tienda propia} & \h{Marketplace grande} & \h{Tienda dentro de una red social}\\\hline
+Comisión por venta & 3.5\,\% (cobro con tarjeta) & 15\,\% & 8\,\%\\\hline
+Datos de compra del cliente & Los controla la marca & Los controla el marketplace & Los controla la red social\\\hline
+Exportar datos & Sí & Reporte parcial & Reporte parcial, sin correo del cliente\\\hline
+Cómo ordena los productos & Lo decide la marca & Algoritmo y anuncios pagados & Algoritmo del \textit{feed}; no lo informa\\\hline
+Público al que llega & Quien ya conoce la marca & Quien busca «huerto» en el marketplace & Seguidores de la marca y de quien comparte\\\hline
+\end{tabularx}}
+
+\subsection{Anexo H. Actitud y norma subjetiva de una madre que compra para su hijo}
+Datos de una entrevista. Creencias $b$ de 0 a 10; evaluaciones $e$ y creencias normativas
+$nb$ de $-3$ a $+3$; motivación para complacer $mc$ de 0 a 10.
+
+{\small
+\begin{tabularx}{\textwidth}{|Y|c|c|c|c|}
+\hline\encab
+\h{Atributo (evaluación $e$)} & \h{Fácil de cuidar ($+3$)} & \h{Precio accesible ($+2$)} & \h{Durable ($+1$)} & \h{Enseña ciencia ($+2$)}\\\hline
+Kit Balcón (creencias $b$) & 8 & 7 & 5 & 3\\\hline
+Kit Escolar (creencias $b$) & 7 & 6 & 4 & 9\\\hline
+Kit Hidropónico (creencias $b$) & 3 & 2 & 9 & 6\\\hline
+\end{tabularx}
+
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{|Y|c|c|c|c|}
+\hline\encab
+\h{Referente} & \h{Motivación $mc$} & \h{$nb$ Balcón} & \h{$nb$ Escolar} & \h{$nb$ Hidropónico}\\\hline
+La maestra de su hijo & 7 & 0 & $+3$ & $+1$\\\hline
+Su pareja & 5 & $+2$ & 0 & $+3$\\\hline
+El grupo de mamás de WhatsApp & 4 & $+1$ & $+1$ & $+3$\\\hline
+\end{tabularx}}
+\nota{Usa $A=\sum_i b_i e_i$, $SN=\sum_k nb_k\,mc_k$ e intención $BI = w_A A + w_N SN$, con
+$w_A + w_N = 1$ (Cap.~9 del libro del curso).}
+
+\subsection{Anexo I. Opciones de inversión para la temporada}
+{\small
+\begin{tabularx}{\textwidth}{|c|Y|r|}
+\hline\encab
+\h{Clave} & \h{Opción} & \h{Costo (MXN)}\\\hline
+A & Repetir el patrocinio en el programa de \textit{streaming} & 170,000\\\hline
+B & Ocho microcreadores & 140,000\\\hline
+C & Mantener los videos cortos pagados & 80,000\\\hline
+D & Duplicar la búsqueda de pago & 110,000\\\hline
+E & Pago como invitado (sin cuenta obligatoria) y menos campos en el formulario & 70,000\\\hline
+F & Diseñar y ejecutar un experimento controlado con regiones de control (incluye medición) & 35,000\\\hline
+G & Abrir la tienda dentro de una red social (además de la comisión) & 50,000\\\hline
+H & «Solo quedan 3» fijo y casilla de suscripción marcada con renovación anual & 12,000\\\hline
+I & Kit y guía para docentes, con código de recomendación para las familias & 45,000\\\hline
+\end{tabularx}}
+\nota{Cada opción se toma completa o no se toma. No es obligatorio gastar los \$280,000: puedes
+reservar una parte si lo justificas.}
+
+\section{Preguntas que debe resolver tu reporte}
+Responde con evidencia del caso. Cuando hagas un cálculo, \textbf{muestra cómo lo hiciste}.
+Distingue siempre entre lo que \textbf{los datos muestran}, lo que \textbf{tú supones} y lo
+que \textbf{falta saber}.
+
+\subsection{Reto 1. ¿Patrocinio o temporada? (Sesión 4)}
+\begin{enumerate}
+  \item Grafica los dos años del Anexo A. Del salto de abril a mayo, ¿qué parte se explica por
+  la temporada, qué parte por la tendencia y qué parte \textbf{podría} deberse al patrocinio?
+  Calcúlalo con dos supuestos distintos (por ejemplo, crecimiento en visitas o en porcentaje)
+  y compara.
+  \item ¿Qué dice junio sobre la duración del efecto? ¿Qué afirmación de la agencia puedes
+  sostener y cuál no? Nombra un dato que pedirías antes de pagar otro patrocinio y explica por
+  qué las visitas no bastan.
+\end{enumerate}
+
+\subsection{Reto 2. ¿Quién merece el crédito? (Sesión 7)}
+\begin{enumerate}
+  \item Con el Anexo B, calcula el crédito de cada canal con \textbf{último clic} y con
+  \textbf{primer clic}. Agrega un tercer modelo (lineal o efecto de remoción) y explica qué
+  mide.
+  \item Comprueba la cifra de la agencia («Búsqueda cierra el 40\,\%»). ¿Qué pasaría con
+  Búsqueda, Correo y Directo si se apagan los videos? Considera a quienes solo vieron Video y
+  la tasa de compra de cada recorrido.
+  \item ¿La cifra de Búsqueda dice algo sobre la búsqueda \emph{de pago}? ¿Algún modelo
+  demuestra que un canal \textbf{causa} ventas? Ubica los recorridos en las etapas AIDAS.
+\end{enumerate}
+
+\subsection{Reto 3. ¿Dónde se pierde la gente? (Google Analytics 4)}
+\begin{enumerate}
+  \item Calcula el paso de cada evento al siguiente y la conversión total para usuarios nuevos
+  y recurrentes. ¿Dónde está la mayor diferencia?
+  \item Propón \textbf{dos hipótesis} que la expliquen, relaciónalas con los anexos C y E y di
+  con qué evento, informe o prueba comprobarías cada una.
+  \item Menciona \textbf{dos cosas que este embudo no te permite concluir}. Piensa en qué es
+  realmente un «usuario recurrente» para GA4 y en lo que implica pedir el teléfono.
+\end{enumerate}
+
+\subsection{Reto 4. ¿Correlación o causa? (Clase de correlación de Pearson)}
+\begin{enumerate}
+  \item Con el Anexo D calcula el coeficiente de Pearson entre inversión y ventas, entre días
+  de lluvia y ventas, y entre inversión y días de lluvia (a mano, en Excel con
+  \texttt{=PEARSON()} o con la app de la clase). Interpreta cada uno.
+  \item ¿Por qué un $r$ alto no demuestra que «cada peso se multiplica»? Explica el papel de la
+  temporada y de la semana 8, y di qué significa $r^2$ aquí.
+  \item Propón cómo cambiarías la forma de invertir durante cuatro semanas para que estos
+  mismos datos sí permitieran separar el efecto de los anuncios del de la temporada.
+\end{enumerate}
+
+\subsection{Reto 5. ¿Convencer o empujar? (Sesiones 4 y 6)}
+\begin{enumerate}
+  \item Clasifica las propuestas 4, 5 y 6 de la agencia como \textbf{\textit{nudge} o patrón
+  oscuro} con un criterio verificable. Para cada una que rechaces, diseña una alternativa
+  honesta que ataque el mismo problema. Si aceptas alguna, ¿qué tendría que comprobarse para
+  que siga siendo aceptable?
+  \item ¿Qué métrica, distinta de las ventas inmediatas, mostraría el daño de una medida
+  manipuladora? Usa al menos un comentario del Anexo E.
+  \item Evalúa los tres canales del Anexo G con la \textbf{matriz de criterios durables}.
+  Después aplica \textbf{dos reglas de decisión} distintas (aditiva, conjuntiva o
+  lexicográfica) con atributos, puntajes y pesos que tú definas y justifiques. ¿Cambia el
+  canal elegido? ¿Por qué?
+\end{enumerate}
+
+\subsection{Reto 6. ¿Quién decide y cómo decide? (Sesiones 8 y 9)}
+\begin{enumerate}
+  \item Con el Anexo E identifica al menos \textbf{cinco figuras} (usuario, consumidor,
+  prosumidor, influenciador, decisor, comprador, evaluador). Cita el comentario, indica qué
+  dato deja cada figura y aclara cuándo estás infiriendo.
+  \item Clasifica los episodios de C4, C6, C7 y C8 en los \textbf{cuatro tipos de Assael}
+  (complejo, reductor de disonancia, habitual, búsqueda de variedad) según involucramiento y
+  diferencias percibidas. Con eso, responde a la afirmación 8 de la agencia.
+  \item Con el Anexo H calcula $A$ y $SN$ de los tres kits. ¿Cuál gana solo por actitud? ¿A
+  partir de qué peso $w_N$ cambia la intención de compra? ¿Qué implica para dónde invertir?
+  \item Construye un \textbf{\textit{buyer persona}} breve a partir del Anexo H y del Anexo E
+  y explica tres razones por las que no debe confundirse con un cliente real ni con un
+  segmento.
+  \item Compara las dos opciones del Anexo F: estima las interacciones y el costo por
+  interacción de cada una. ¿Cambia tu opinión al considerar comunidades, puentes en la red,
+  calidad de los datos y transparencia publicitaria?
+\end{enumerate}
+
+\subsection{Reto 7. Tu decisión}
+Es la parte más importante: aquí se integra todo.
+\begin{enumerate}
+  \item Elige en qué gastar (claves del Anexo I) sin pasar de \$280,000. Ordena tus
+  elecciones por prioridad y explica \textbf{qué dejas fuera y qué riesgo aceptas} al hacerlo.
+  \item Diseña \textbf{un experimento} para comprobar tu apuesta principal: hipótesis, grupos
+  a comparar, métrica, duración y la regla con la que decidirías \textbf{continuar o detener}.
+  Ten en cuenta la temporada.
+  \item Completa: «\textbf{Cambiaría mi recomendación si…}», con una condición concreta que se
+  pueda observar.
+  \item Responde en una o dos líneas a cada una de las ocho afirmaciones de la agencia:
+  \textbf{se sostiene, no se sostiene o no se puede saber}.
+\end{enumerate}
+
+\section{Dos pruebas de criterio propio}
+\subsection{Evidencia de campo}
+Visita \textbf{una tienda o aplicación real} que venda en línea (no es necesario comprar ni
+pagar). Incluye \textbf{una captura} de un elemento que active urgencia, escasez o prueba
+social, o que facilite o dificulte comparar, pagar, suscribirse o cancelar. Anota la fecha de
+consulta, clasifícalo y explica \textbf{qué lección aplicas a Semilla Viva}. No repitas la
+evidencia que entregaste en el reto Café Nómada. Si no puedes comprobar que el mensaje sea
+falso, dilo. Cubre cualquier dato personal antes de capturar.
+
+\subsection{Bitácora de criterio (media página)}
+Usar herramientas está permitido y no resta puntos. Lo que se evalúa es qué hiciste con lo que
+te dieron:
+\begin{enumerate}
+  \item ¿Qué herramientas usaste y para qué?
+  \item Describe \textbf{una respuesta, idea o cálculo} (de una herramienta, de una fuente o
+  tuyo) que hayas \textbf{corregido o rechazado}. ¿Cómo te diste cuenta?
+  \item Elige \textbf{un cálculo} y compruébalo a mano: muestra la operación.
+  \item ¿Cuál fue la decisión más difícil y por qué la tomaste así?
+\end{enumerate}
+
+\section{Cómo entregar}
+\begin{itemize}
+  \item Un solo archivo en \textbf{PDF}, enviado por correo electrónico a
+  \textbf{\href{mailto:\correoProfesor}{\correoProfesor}}.
+  \item Asunto del correo: \textbf{Examen extra · Reto Semilla Viva · Apellidos Nombre}.
+  \item Nombre del archivo: \textbf{Reto\_SemillaViva\_Apellidos\_Nombre.pdf}.
+  \item Máximo \textbf{7 páginas} de reporte; tus anexos (tablas, gráficas, capturas, hoja de
+  cálculo) van aparte y no cuentan. No copies los anexos de este documento.
+  \item \textbf{Fecha y hora límite: \fechaLimite.} Cuenta la hora de llegada del correo; lo
+  que llegue después no se califica. Guarda tu correo enviado como comprobante.
+\end{itemize}
+
+\subsection{Estructura sugerida del reporte}
+\begin{enumerate}
+  \item \textbf{Resumen para la dirección} (máximo media página): qué harías y por qué, sin
+  tecnicismos.
+  \item Análisis de los retos 1 a 6.
+  \item Decisión, presupuesto y experimento (reto 7).
+  \item Evidencia de campo y bitácora de criterio.
+  \item Fuentes consultadas.
+\end{enumerate}
+Cita las fuentes que consultes y verifica que existan y digan lo que afirmas. \textbf{Una cifra
+o referencia inventada anula los puntos del criterio donde aparezca.} No incluyas datos
+personales de terceros. Tu profesor puede pedirte que expliques, en unos minutos y por
+videollamada o en persona, cualquier parte de tu reporte.
+
+\section{Rúbrica (100 puntos)}
+{\small
+\begin{tabularx}{\textwidth}{|p{3.3cm}|c|Y|Y|Y|}
+\hline\encab
+\h{Criterio} & \h{Pts.} & \h{Excelente} & \h{Suficiente} & \h{Insuficiente}\\\hline
+\textbf{Uso de evidencia y cálculos} (retos 1, 2, 3, 4 y 6) & 30 & Cálculos correctos,
+mostrados y bien interpretados & Errores menores o interpretación superficial & Cifras sin
+sustento o copiadas sin analizar\\\hline
+\textbf{Criterio analítico} & 25 & Separa datos, supuestos y vacíos; detecta límites,
+variables de confusión y explicaciones alternativas & Detecta algunos límites & Acepta las
+afirmaciones sin cuestionarlas\\\hline
+\textbf{Decisión y experimento} (reto 7) & 20 & Presupuesto válido y coherente con el
+análisis; experimento ejecutable con regla de decisión & Decisión razonable con huecos & Lista
+de gastos sin justificación\\\hline
+\textbf{Ética y uso de datos} (reto 5 y transversal) & 10 & Criterio verificable y
+alternativas honestas; considera privacidad y transparencia & Identifica problemas sin
+proponer solución & Ignora los problemas éticos\\\hline
+\textbf{Evidencia de campo y bitácora} & 10 & Observación propia y reflexión concreta sobre un
+error o rechazo & Reflexión general & Falta o es genérica\\\hline
+\textbf{Comunicación} & 5 & La dirección entendería la recomendación en una lectura & Se
+entiende con esfuerzo & Desordenado o fuera de formato\\\hline
+\end{tabularx}}
+
+\textbf{Consejo:} una respuesta honesta como «con estos datos no se puede saber, y para saberlo
+haría esto» vale más que una afirmación segura sin evidencia.
+
+\end{document}
